@@ -37,13 +37,17 @@ erDiagram
 
 ## Setup
 ```bash
-git clone <repo-url> && cd northwind-capstone-pipeline
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+git clone https://github.com/Ani-Yesayan/northwind-capstone-pipeline.git
+cd northwind-capstone-pipeline
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                   # set DB_PASSWORD (MySQL 8 running locally)
-python run_pipeline.py --verify-idempotency            # ~45 s on first run (date dimension), ~1 s afterwards
+copy .env.example .env
+python run_pipeline.py --verify-idempotency
 jupyter notebook notebooks/statistical_analysis.ipynb
 ```
+Open `.env` and set `DB_PASSWORD` to your MySQL password (MySQL 8 must be running). On Mac/Linux use `source .venv/bin/activate` and `cp .env.example .env`. The first run takes about 45 seconds because of the date dimension; later runs take about 1 second.
+
 `--refresh-raw` re-downloads the CSVs. Raw CSVs are already committed in `data/raw/`.
 
 ## Repository layout

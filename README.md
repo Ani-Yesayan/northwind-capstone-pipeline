@@ -71,5 +71,27 @@ Caveats: observational data; 1998 covers only Jan–May; no cost/margin data; fe
 ## Power BI
 See `docs/POWERBI_GUIDE.md` for connection, model, DAX/M functions, pages and theme. Files: `reports/northwind_executive_dashboard.pbix`, `.pbip` project (TMDL + PBIR), `custom_theme_northwind_dashboard.json`.
 
+### Dashboard preview
+
+**Executive Summary**: KPI cards, monthly revenue with outlier highlight and dynamic title, metric switcher (field parameter), year and shipper slicers.
+
+![Executive Summary](docs/dashboard_executive_summary.png)
+
+**Customers**: Top 10 customers with drill-through to the Customer Detail page.
+
+![Customers](docs/dashboard_customers.png)
+
+**Interactivity**: filtering by year updates the title and cards, and hovering shows a tooltip page.
+
+![Tooltip and year filter](docs/dashboard_tooltip_1997.png)
+
+### Limitations and notes
+
+- The data is observational (Northwind sample data, July 1996 to May 1998), so the tests show association, not cause. 1998 covers only January to May, so it must not be compared with full years.
+- There is no cost or margin data, so the discount recommendation should be tested with a pilot before it is adopted.
+- Only 9 to 16 orders per shipper were late, so the shipper test has limited statistical power.
+- `dim_date` is generated up to 9999-12-31 in the database, but Power BI loads only years up to 2030 to keep the report fast.
+- The staging tables keep the CSV column names and values; only the natural data types (int, decimal, datetime) are applied.
+  
 ## Data source
 Northwind sample data (CSV export) from the `graphql-compose-examples` GitHub repository.

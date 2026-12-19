@@ -1,0 +1,363 @@
+table fact_sales
+	lineageTag: 3ab13c03-4f75-4fac-a76f-42d449a09228
+
+	measure 'Net Revenue' = SUM ( fact_sales[net_amount] )
+		lineageTag: d5e9a865-41fc-4b56-a182-789ecb14674a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Revenue' = SUM ( fact_sales[gross_amount] )
+		lineageTag: b1d1bc6b-ff39-433f-b3d5-5a53666ef04c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Discount Given' = SUM ( fact_sales[discount_amount] )
+		lineageTag: d38717b3-34e0-45fe-b2e8-f70a580a6708
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Discount %' = DIVIDE ( [Discount Given], [Gross Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 734e4fbc-d71a-487f-b956-46e45c700a4f
+
+	measure Orders = DISTINCTCOUNT ( fact_sales[order_id] )
+		formatString: 0
+		lineageTag: 8007894d-801c-4715-b2e5-b1a528d5cc21
+
+	measure 'Units Sold' = SUM ( fact_sales[quantity] )
+		formatString: 0
+		lineageTag: dc7a03f1-8549-4ce0-8d81-36f942781b46
+
+	measure 'Avg Order Value' = DIVIDE ( [Net Revenue], [Orders] )
+		lineageTag: ef384b57-0bb3-41c4-bfe4-294208e5b445
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight Cost' = SUM ( fact_sales[freight_allocated] )
+		lineageTag: fdbf7b71-b188-48e1-baf2-9e00e074cf14
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Days to Ship' = AVERAGE ( fact_sales[days_to_ship] )
+		lineageTag: a2e61e9c-d0f2-4490-879c-c5f243b97b4b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Late Shipment %' =
+			
+			DIVIDE (
+			    CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ), fact_sales[is_late] = TRUE () ),
+			    CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ), NOT ISBLANK ( fact_sales[shipped_date_key] ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 8d8517f5-0b24-44d8-af06-cc5f30e5f43c
+
+	measure 'Revenue PY' = CALCULATE ( [Net Revenue], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+		lineageTag: 2565652b-11de-4e5e-8be0-ad3f945ca68b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue YoY %' = DIVIDE ( [Net Revenue] - [Revenue PY], [Revenue PY] )
+		lineageTag: 1c69c025-e592-421a-b00e-1894fd908d24
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue per Unit' = Northwind.SafeDiv ( [Net Revenue], [Units Sold] )
+		lineageTag: f8de0807-de96-41f4-acba-da53a530ff63
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight % of Revenue' = Northwind.SafeDiv ( [Freight Cost], [Net Revenue] )
+		lineageTag: 9718c735-6ad1-4e9c-97f1-ee2fa0ca6616
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue Last Month' = CALCULATE ( [Net Revenue], DATEADD ( dim_date[full_date], -1, MONTH ) )
+		lineageTag: 3f23a09c-aeaa-4eb6-b387-2c806ec68f4e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue MoM %' = Northwind.SafeDiv ( [Net Revenue] - [Revenue Last Month], [Revenue Last Month] )
+		lineageTag: 80cc6055-94b1-452b-856a-6fbe474c1bdd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Monthly Mean' = AVERAGEX ( ALLSELECTED ( dim_date[year_month_label] ), [Net Revenue] )
+		lineageTag: cfaf282a-76e9-4ea6-8557-f700e37690e9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Monthly SD' = STDEVX.P ( ALLSELECTED ( dim_date[year_month_label] ), [Net Revenue] )
+		lineageTag: 75e62c51-c561-40f7-82fc-9e8ebd66bfa6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outlier Color' = IF ( [Net Revenue] > [Monthly Mean] + 2 * [Monthly SD], "#C1121F", "#1F4E79" )
+		lineageTag: cbc06a41-d9f3-4ddd-bd0b-43d9e618099c
+
+	measure 'Title Revenue' = "Net revenue " & IF ( ISFILTERED ( dim_date[year] ), "in " & SELECTEDVALUE ( dim_date[year], "selected years" ), "- all years" ) & " | " & FORMAT ( [Net Revenue], "$#,##0" )
+		lineageTag: 316dd821-8da5-43d5-ba61-a09936d773ee
+
+	measure 'Peak Month Note' =
+			
+			VAR t = ADDCOLUMNS ( VALUES ( dim_date[year_month_label] ), "@rev", [Net Revenue] )
+			VAR top1 = TOPN ( 1, t, [@rev], DESC )
+			RETURN
+			    "Peak month: " & MAXX ( top1, dim_date[year_month_label] ) & " | " & FORMAT ( MAXX ( top1, [@rev] ), "$#,##0" )
+		lineageTag: bc8c1705-e36c-492e-86b1-c551e49267bb
+
+	column sales_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c72e6e61-1c5c-4fba-9962-74ff3e5069d9
+		summarizeBy: sum
+		sourceColumn: sales_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f7e69f5-8eb5-4114-a1ac-3c430b9c296c
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 36346501-4767-470d-b9b9-b67b6378be28
+		summarizeBy: sum
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81a29228-defc-461c-be8f-286654d36ae2
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67a0a65a-0bf2-4eb7-a17e-64dbc7a35672
+		summarizeBy: none
+		sourceColumn: product_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column employee_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e9048426-464d-412e-8189-3b751740d22f
+		summarizeBy: none
+		sourceColumn: employee_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipper_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3048c9ac-c685-4ac2-a443-7a15ed403175
+		summarizeBy: none
+		sourceColumn: shipper_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12816cc1-0ff2-43db-9efc-e64fcf1084d9
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column required_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 656bab9d-5ed5-408e-87b0-f60a497f6459
+		summarizeBy: sum
+		sourceColumn: required_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipped_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 923ceea5-0b8c-4920-887e-f850ba5b0329
+		summarizeBy: sum
+		sourceColumn: shipped_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: e47bd663-6632-43c7-b4b1-2c0ea3a1d51d
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c3eed19-175c-474e-8f02-4bf5eaf26536
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount
+		dataType: double
+		lineageTag: 6ee596c9-07c0-43a4-9bdf-251feea15e87
+		summarizeBy: sum
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_amount
+		dataType: double
+		lineageTag: fefb880a-4e9a-4a78-9be1-00c9a402e969
+		summarizeBy: sum
+		sourceColumn: gross_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 7cb668fd-f474-43a7-8086-b41d16b2c9bd
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_amount
+		dataType: double
+		lineageTag: 0f36df54-ff1c-441f-b421-492f6311b913
+		summarizeBy: sum
+		sourceColumn: net_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_allocated
+		dataType: double
+		lineageTag: 47af0ab5-5279-4234-8ee5-997c7370d626
+		summarizeBy: sum
+		sourceColumn: freight_allocated
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column days_to_ship
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ba8b738-4b45-4475-a05d-8177cd2f9b64
+		summarizeBy: sum
+		sourceColumn: days_to_ship
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_late
+		dataType: int64
+		formatString: 0
+		lineageTag: c1d7d710-65db-44c1-b7d1-70cbdba6e7a1
+		summarizeBy: sum
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_late
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7a25e1c9-652b-4677-bf30-2e6d1a961ee0
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_city
+		dataType: string
+		lineageTag: 47b49782-0095-4851-a811-7b2e1fd670f7
+		summarizeBy: none
+		sourceColumn: ship_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_country
+		dataType: string
+		lineageTag: ac1bffdf-5402-41d3-aae2-8f3f3000693f
+		summarizeBy: none
+		sourceColumn: ship_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Price Band'
+		dataType: string
+		lineageTag: 5ec99822-bcb3-4aef-8c94-3b951778662c
+		summarizeBy: none
+		sourceColumn: Price Band
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Band' = SWITCH ( TRUE (), fact_sales[discount] = 0, "No discount", fact_sales[discount] <= 0.10, "5-10%", "15-25%" )
+		lineageTag: 7fc87900-f1ab-4530-9fde-8b61e49f3f0f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "dw", [ReturnSingleDatabase=true, CreateNavigationProperties=false]),
+				    dw_fact_sales = Source{[Schema="dw",Item="fact_sales"]}[Data],
+				    #"Added Custom" = Table.AddColumn(dw_fact_sales, "Price Band", each fnPriceBand([unit_price])),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Price Band", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,35 @@
+relationship b7f3b9e4-5644-4f7b-ab5e-0f1429534353
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_employee.hire_date
+	toColumn: LocalDateTable_34f5dc31-c6c8-4cef-8260-52f2f515e3b5.Date
+
+relationship AutoDetected_3f4f22d6-8ffb-4114-85f3-dcf13a443038
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship AutoDetected_3e3ad559-b36c-4ac8-8d2b-e98f871e8154
+	fromColumn: fact_sales.employee_key
+	toColumn: dim_employee.employee_key
+
+relationship AutoDetected_951b6051-72f6-4728-91a3-01699d9a45ef
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+relationship AutoDetected_a48180f1-93f8-419a-a6b3-cacf796be11b
+	fromColumn: fact_sales.shipper_key
+	toColumn: dim_shipper.shipper_key
+
+relationship e688c13e-f4df-19cb-8f14-e4f4690b6373
+	fromColumn: fact_sales.order_date_key
+	toColumn: dim_date.date_key
+
+relationship 2ac74188-7e9f-62ed-1ad9-df64069a2fe9
+	isActive: false
+	fromColumn: fact_sales.shipped_date_key
+	toColumn: dim_date.date_key
+
+relationship 16a1b590-4c29-099c-2b32-e9532649d543
+	isActive: false
+	fromColumn: fact_sales.required_date_key
+	toColumn: dim_date.date_key
+

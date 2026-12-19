@@ -1,0 +1,107 @@
+table dim_employee
+	lineageTag: e81c34f0-c780-4a07-ba57-c8fcc5489002
+
+	column employee_key
+		dataType: int64
+		formatString: 0
+		lineageTag: fa34a086-3395-4af1-90d0-9b90292e2a4c
+		summarizeBy: none
+		sourceColumn: employee_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column employee_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ec5191db-9f1e-467e-9594-14d2c820868f
+		summarizeBy: sum
+		sourceColumn: employee_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_name
+		dataType: string
+		lineageTag: 38184ca5-b322-4fb0-8a18-15575b536706
+		summarizeBy: none
+		sourceColumn: full_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 060bd24f-d0c7-43ba-8e33-d5b9a848fd24
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column hire_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 49851749-1b59-4b9d-8082-b6f2d6c1ce48
+		summarizeBy: none
+		sourceColumn: hire_date
+
+		variation Variation
+			isDefault
+			relationship: b7f3b9e4-5644-4f7b-ab5e-0f1429534353
+			defaultHierarchy: LocalDateTable_34f5dc31-c6c8-4cef-8260-52f2f515e3b5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column city
+		dataType: string
+		lineageTag: 8dd97ded-5ac7-4f48-9e2e-cbb6d5bd34c7
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: eea7d54a-8b70-4334-a3b8-aea8d8174d38
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column manager_name
+		dataType: string
+		lineageTag: ddb82ed5-5405-4ef0-9a72-f79a80bddad9
+		summarizeBy: none
+		sourceColumn: manager_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_name
+		dataType: string
+		lineageTag: 36dd427f-335c-4af0-b60e-22ab46cf92e6
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column territory_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 42c19eda-7b0b-4f38-a2ab-4111ef7d0f91
+		summarizeBy: sum
+		sourceColumn: territory_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_employee = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "dw", [ReturnSingleDatabase=true, CreateNavigationProperties=false]),
+				    dw_dim_employee = Source{[Schema="dw",Item="dim_employee"]}[Data]
+				in
+				    dw_dim_employee
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

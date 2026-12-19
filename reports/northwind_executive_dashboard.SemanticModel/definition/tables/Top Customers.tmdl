@@ -1,0 +1,27 @@
+table 'Top Customers'
+	lineageTag: c2920b3c-550c-4439-8f47-fc0026e95b6b
+
+	column company_name
+		lineageTag: 6b941502-1fbb-43a0-aa64-b1416e7516de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: dim_customer[company_name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue
+		lineageTag: 4a846b2b-c332-48cf-a81e-e84d6321f823
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Revenue]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Top Customers' = calculated
+		mode: import
+		source = TOPN ( 10, SUMMARIZE ( dim_customer, dim_customer[company_name], "Revenue", [Net Revenue] ), [Revenue], DESC )
+
+	annotation PBI_Id = 76cd5bb3d8e343b6ba3b21974a2d6911
+

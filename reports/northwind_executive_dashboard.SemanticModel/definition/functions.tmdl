@@ -1,0 +1,3 @@
+function 'Northwind.SafeDiv' = ( num : NUMERIC, den : NUMERIC ) => IF ( den = 0, BLANK (), num / den )
+	lineageTag: 76d311ea-fc84-4a5f-969a-d200c5b0ae24
+

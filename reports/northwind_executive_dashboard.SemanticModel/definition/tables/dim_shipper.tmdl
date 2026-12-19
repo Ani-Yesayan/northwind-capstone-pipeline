@@ -1,0 +1,50 @@
+table dim_shipper
+	lineageTag: f8cf7ac1-d10e-4c56-beab-2d72b1108487
+
+	column shipper_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ed8f34f3-7708-42c6-a27a-9b87e1b74d33
+		summarizeBy: none
+		sourceColumn: shipper_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipper_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d6a4ae74-7827-4813-87bb-0bbc1b7461b7
+		summarizeBy: none
+		sourceColumn: shipper_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: 67d08b0d-5c03-4d92-8f57-9f0b28af7e80
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone
+		dataType: string
+		lineageTag: f8403b3e-e244-436b-8659-bdd094131c19
+		summarizeBy: none
+		sourceColumn: phone
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_shipper = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "dw", [ReturnSingleDatabase=true, CreateNavigationProperties=false]),
+				    dw_dim_shipper = Source{[Schema="dw",Item="dim_shipper"]}[Data]
+				in
+				    dw_dim_shipper
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

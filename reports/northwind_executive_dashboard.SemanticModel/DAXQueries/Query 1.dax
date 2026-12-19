@@ -1,0 +1,11 @@
+DEFINE
+    MEASURE fact_sales[Revenue per Unit] = Northwind.SafeDiv ( [Net Revenue], [Units Sold] )
+    MEASURE fact_sales[Freight % of Revenue] = Northwind.SafeDiv ( [Freight Cost], [Net Revenue] )
+    MEASURE fact_sales[Revenue Last Month] = CALCULATE ( [Net Revenue], DATEADD ( dim_date[full_date], -1, MONTH ) )
+    MEASURE fact_sales[Revenue MoM %] = Northwind.SafeDiv ( [Net Revenue] - [Revenue Last Month], [Revenue Last Month] )
+    MEASURE fact_sales[Monthly Mean] = AVERAGEX ( ALLSELECTED ( dim_date[year_month_label] ), [Net Revenue] )
+    MEASURE fact_sales[Monthly SD] = STDEVX.P ( ALLSELECTED ( dim_date[year_month_label] ), [Net Revenue] )
+    MEASURE fact_sales[Outlier Color] = IF ( [Net Revenue] > [Monthly Mean] + 2 * [Monthly SD], "#C1121F", "#1F4E79" )
+    MEASURE fact_sales[Title Revenue] = "Net revenue " & IF ( ISFILTERED ( dim_date[year] ), "in " & SELECTEDVALUE ( dim_date[year], "selected years" ), "- all years" ) & " | " & FORMAT ( [Net Revenue], "$#,##0" )
+EVALUATE
+    ROW ( "Rev per Unit", [Revenue per Unit], "Title", [Title Revenue] )

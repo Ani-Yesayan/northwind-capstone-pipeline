@@ -1,0 +1,105 @@
+table dim_customer
+	lineageTag: 11befa7a-0efe-42ab-836b-5d5f0ed6edd9
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9af13143-1ae1-438c-abe1-69e72c182644
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: f15c9367-1da3-4a07-ba02-6ae6dbc2bcd6
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: e90bf08c-54ab-477f-b56e-ce667a20af66
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column contact_name
+		dataType: string
+		lineageTag: b98028fc-cd19-4ce4-8f7f-abb4dc4aa494
+		summarizeBy: none
+		sourceColumn: contact_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column contact_title
+		dataType: string
+		lineageTag: 639d95a0-7e1b-4377-b36d-9c0987ab3094
+		summarizeBy: none
+		sourceColumn: contact_title
+
+		annotation SummarizationSetBy = Automatic
+
+	column address
+		dataType: string
+		lineageTag: cf5574e2-e2a4-40e9-9d6f-c89257b55c5e
+		summarizeBy: none
+		sourceColumn: address
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: bd45516f-fe1b-45fd-8565-849dec4a9671
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 543a825d-e876-4d40-b78f-f9565ced315f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column postal_code
+		dataType: string
+		lineageTag: 965c01b7-45df-4aa2-a80e-fb679d401aa5
+		summarizeBy: none
+		sourceColumn: postal_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: bf3353f0-a8fc-4912-a0ec-f3abc70112f0
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column phone
+		dataType: string
+		lineageTag: ec53d3ba-05a5-4120-9cf3-e58df41b58b9
+		summarizeBy: none
+		sourceColumn: phone
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "dw", [ReturnSingleDatabase=true, CreateNavigationProperties=false]),
+				    dw_dim_customer = Source{[Schema="dw",Item="dim_customer"]}[Data]
+				in
+				    dw_dim_customer
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

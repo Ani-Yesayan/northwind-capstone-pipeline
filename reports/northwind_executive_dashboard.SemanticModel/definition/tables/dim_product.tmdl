@@ -1,0 +1,154 @@
+table dim_product
+	lineageTag: 6b24be5c-ed4c-4e6c-8df1-9375246975cc
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f4f1745-7ee7-4218-8bc6-0004854310d5
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ea706239-57c2-472d-8c41-f347e83c7cd8
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 11158dee-1952-44ca-a0be-d63b9d5aef80
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7160392e-7fd6-4749-8977-ffad5f13062f
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: 618f948a-0f3c-4f49-ae19-83fe61aa0d0e
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_description
+		dataType: string
+		lineageTag: d47c06b5-913e-4cdd-a37e-68e332546093
+		summarizeBy: none
+		sourceColumn: category_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6991dae2-95ee-4306-b435-647846dc1bec
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_name
+		dataType: string
+		lineageTag: a39ef10e-99e7-4653-8fc8-5925efb72f30
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_city
+		dataType: string
+		lineageTag: 7b750b41-1ccd-44b0-82c9-80347808fbb0
+		summarizeBy: none
+		sourceColumn: supplier_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_country
+		dataType: string
+		lineageTag: 4009a10b-4b1c-49f7-af9f-27b4579c5de8
+		summarizeBy: none
+		sourceColumn: supplier_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity_per_unit
+		dataType: string
+		lineageTag: 32150a6c-455e-4679-a930-6353bd5f41f4
+		summarizeBy: none
+		sourceColumn: quantity_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_unit_price
+		dataType: double
+		lineageTag: 4e508bfe-b33d-4db1-a1ed-a1fc09290ccf
+		summarizeBy: none
+		sourceColumn: list_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column units_in_stock
+		dataType: int64
+		formatString: 0
+		lineageTag: de957a49-5972-40bf-9fcb-6a3dc1c8ceab
+		summarizeBy: none
+		sourceColumn: units_in_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_on_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 101dcca8-8ff3-4eb0-b73a-f5faee0be1f0
+		summarizeBy: none
+		sourceColumn: units_on_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column reorder_level
+		dataType: int64
+		formatString: 0
+		lineageTag: f6e08a16-71dd-4100-9e5e-406021c940b1
+		summarizeBy: none
+		sourceColumn: reorder_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_discontinued
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4a72f02a-9c2b-4931-b154-0f2e6ea0d09a
+		summarizeBy: none
+		sourceColumn: is_discontinued
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "dw", [ReturnSingleDatabase=true, CreateNavigationProperties=false]),
+				    dw_dim_product = Source{[Schema="dw",Item="dim_product"]}[Data]
+				in
+				    dw_dim_product
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

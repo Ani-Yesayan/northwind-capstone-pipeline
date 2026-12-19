@@ -1,0 +1,51 @@
+table Metric
+	lineageTag: 2c0c9b44-c11d-4d56-8b25-e2733586bbaa
+
+	column Metric
+		lineageTag: 5b46b371-0535-4843-a80b-e7ac3d4410cc
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Fields'
+		isHidden
+		lineageTag: 871ad7f3-c0ce-4e9f-b8d4-cec659d3240b
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Order'
+		isHidden
+		formatString: 0
+		lineageTag: e7e01fc0-061c-490d-bcef-5c92f51a4b3a
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    ("Net Revenue", NAMEOF('fact_sales'[Net Revenue]), 0),
+				    ("Orders", NAMEOF('fact_sales'[Orders]), 1),
+				    ("Units Sold", NAMEOF('fact_sales'[Units Sold]), 2),
+				    ("Avg Order Value", NAMEOF('fact_sales'[Avg Order Value]), 3),
+				    ("Freight Cost", NAMEOF('fact_sales'[Freight Cost]), 4)
+				}
+
+	annotation PBI_Id = 0148399053aa4b97a5125037a307bc44
+

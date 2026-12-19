@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c19535fa03dd17da87d8",
+  "position": {
+    "x": 341.18605453917849,
+    "y": 660.89886089057654,
+    "z": 11000,
+    "height": 100.20849154297549,
+    "width": 711.00310666206428,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Peak Month Note"
+                }
+              },
+              "queryRef": "fact_sales.Peak Month Note",
+              "nativeQueryRef": "Peak Month Note"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

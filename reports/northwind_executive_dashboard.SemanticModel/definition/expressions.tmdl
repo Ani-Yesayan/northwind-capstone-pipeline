@@ -1,0 +1,12 @@
+expression fnPriceBand =
+		(unitPrice as number) as text =>
+		    if unitPrice = null then "Unknown"
+		    else if unitPrice < 20 then "Budget (<20)"
+		    else if unitPrice < 50 then "Standard (20-50)"
+		    else "Premium (50+)"
+	lineageTag: ffa3f2b3-a59f-4db9-9256-f05a19842714
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

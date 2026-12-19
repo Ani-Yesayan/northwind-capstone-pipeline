@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "northwind_executive_dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "65e5e1df-2805-40a1-862c-a21b023932bd"
+  }
+}
